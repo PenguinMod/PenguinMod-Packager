@@ -163,6 +163,26 @@ describe('helpers', () => {
     expect(getSupportedMimeType()).toBe(null);
   });
 
+  test('getSupportedMimeType avoids avc1 for stages larger than 4K', () => {
+    global.MediaRecorder = {
+      isTypeSupported: (type) => type === 'video/mp4;codecs=avc1' || type === 'video/webm;codecs=vp9'
+    };
+    // H.264 encoders reject frames this large, so VP9 has to be used instead of
+    // recording nothing at all.
+    expect(getSupportedMimeType(3840, 2880)).toBe('video/webm;codecs=vp9');
+    expect(getSupportedMimeType(7680, 4320)).toBe('video/webm;codecs=vp9');
+  });
+
+  test('getSupportedMimeType still prefers avc1 at or below 4K', () => {
+    global.MediaRecorder = {
+      isTypeSupported: (type) => type === 'video/mp4;codecs=avc1' || type === 'video/webm;codecs=vp9'
+    };
+    expect(getSupportedMimeType(3840, 2160)).toBe('video/mp4;codecs=avc1');
+    expect(getSupportedMimeType(2880, 2160)).toBe('video/mp4;codecs=avc1');
+    // Only an availability check: no size known yet.
+    expect(getSupportedMimeType()).toBe('video/mp4;codecs=avc1');
+  });
+
   test('getResolutionSize keeps the stage size for "source"', () => {
     expect(getResolutionSize('source', 480, 360)).toEqual({width: 480, height: 360});
     expect(getResolutionSize(undefined, 480, 360)).toEqual({width: 480, height: 360});
