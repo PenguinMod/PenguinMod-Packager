@@ -58,7 +58,8 @@ const makeScaffolding = ({full}) => ({
         loader: 'babel-loader',
         include: [
           path.resolve(__dirname, 'src'),
-          /scratch-[^\\/]+[\\/]src/
+          /scratch-[^\\/]+[\\/]src/,
+          /pmp-protobuf/
         ],
         options: {
           babelrc: false,
