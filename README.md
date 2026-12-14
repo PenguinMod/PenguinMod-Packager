@@ -104,5 +104,5 @@ This project is licensed under the Apache License, version 2.0. See LICENSE for 
 
 ## Support
 
-Support -PenguinMod- BlocksProgramming here:
+Support BlocksProgramming here:
 https://blocksprogramming.github.io/support.html
