@@ -101,3 +101,8 @@ npm run build-node-prod
 Copyright (C) 2021-2022 Thomas Weber
 
 This project is licensed under the Apache License, version 2.0. See LICENSE for more information.
+
+## Support
+
+Support -PenguinMod- BlocksProgramming here:
+https://blocksprogramming.github.io/support.html
