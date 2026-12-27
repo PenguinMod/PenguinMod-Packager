@@ -64,6 +64,7 @@ class Scaffolding extends EventTarget {
 
     this._canvas = document.createElement('canvas');
     this._canvas.className = styles.canvas;
+    this._canvasRect = this._canvas.getBoundingClientRect();
     this._addLayer(this._canvas);
 
     this._overlays = document.createElement('div');
@@ -88,6 +89,7 @@ class Scaffolding extends EventTarget {
     this._canvas.addEventListener('touchstart', this._ontouchstart.bind(this));
     document.addEventListener('touchmove', this._ontouchmove.bind(this));
     document.addEventListener('touchend', this._ontouchend.bind(this));
+    document.addEventListener('touchcancel', this._ontouchend.bind(this));
     this._canvas.addEventListener('contextmenu', this._oncontextmenu.bind(this));
     this._canvas.addEventListener('wheel', this._onwheel.bind(this));
     document.addEventListener('keydown', this._onkeydown.bind(this));
@@ -206,16 +208,33 @@ class Scaffolding extends EventTarget {
     }
   }
 
+  _createtouchdata(e, isDown) {
+    const {width: canvasWidth, height: canvasHeight, left, top} = this._canvasRect;
+    const correctTouches = t => Object.assign(t, { x: t.clientX - left, y: t.clientY - top });
+    return {
+      isDown, canvasWidth, canvasHeight,
+      targetTouches: Array.from(e.targetTouches).map(correctTouches),
+      changedTouches: Array.from(e.changedTouches).map(correctTouches),
+      touches: Array.from(e.touches).map(correctTouches)
+    };
+  }
+
   _ontouchstart (e) {
     this._onmousedown(e);
+    const data = this._createtouchdata(e, true);
+    this.vm.postIOData('touch', data);
   }
 
   _ontouchmove (e) {
     this._onmousemove(e);
+    const data = this._createtouchdata(e);
+    this.vm.postIOData('touch', data);
   }
 
   _ontouchend (e) {
     this._onmouseup(e);
+    const data = this._createtouchdata(e, false);
+    this.vm.postIOData('touch', data);
   }
 
   _oncontextmenu (e) {
